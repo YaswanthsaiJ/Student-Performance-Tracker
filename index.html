@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg,black);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .role-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .role-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .role-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: linear-gradient(45deg,black);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color:white;
+        }
+
+        .role-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color:#333;
+        }
+
+        .role-card p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg,black);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .form-container, .dashboard-container {
+            background:black;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px #008080;
+            display: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color:white;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color:#666;
+        }
+
+        .certificates-preview {
+            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .certificate-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .certificate-item img {
+            max-width: 100%;
+            max-height: 150px;
+            border-radius: 4px;
+        }
+
+        .certificate-item iframe {
+            width: 100%;
+            height: 150px;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .certificate-name {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+            word-break: break-all;
+        }
+
+        .back-btn {
+            background:black;
+            margin-bottom: 20px;
+        }
+
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .student-card {
+            background:white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .student-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .student-details {
+            background:white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(45deg,#008080);
+            color:white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .visible {
+            display: block;
+        }
+
+        .success-message {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Home Page -->
+        <div id="homePage">
+            <div class="header">
+                <h1>🎓 Student Performance Tracker</h1>
+                <p>Track student progress, manage certificates, and monitor LeetCode performance</p>
+            </div>
+
+            <div class="role-selection">
+                <div class="role-card" onclick="showStudentPortal()">
+                     <div class="role-icon">👨‍🎓</div>
+                    <h3>Student Portal</h3>
+                    <p>Upload your certificates and update your LeetCode progress</p>
+                    <div class="btn">Access Student Portal</div>
+                </div>
+
+                <div class="role-card" onclick="showStaffDashboard()">
+                    <div class="role-icon">👨‍💼</div>
+                    <h3>Staff Dashboard</h3>
+                    <p>View and manage all student performance data</p>
+                    <div class="btn">Access Staff Dashboard</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Portal -->
+        <div id="studentPortal" class="form-container">
+            <button class="btn back-btn" onclick="showHome()">← Back to Home</button>
+            
+            <div class="header">
+                <h2>🎓 Student Portal</h2>
+                <p>Upload your certificates and update your progress</p>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                ✅ Your data has been uploaded successfully!
+            </div>
+
+            <form id="studentForm">
+                <div class="form-group">
+                    <label for="studentName">Student Name *</label>
+                    <input type="text" id="studentName" required placeholder="Enter your full name">
+                </div>
+                 
+                 <div class="form-group">
+                    <label for="rollno">Rollno *</label>
+                    <input type="text" id="rollno" required placeholder="Enter your Rollno">
+                </div>
+                
+                 <div class="form-group">
+                    <label for="dep">Department *</label>
+                    <input type="text" id="dep" required placeholder="Enter your Department">
+                </div>
+
+                <div class="form-group">
+                    <label for="linkedinLink">LinkedIn Profile Link</label>
+                    <input type="url" id="linkedinLink" placeholder="https://linkedin.com/in/yourprofile">
+                </div>
+
+                <div class="form-group">
+                    <label for="leetcodeLink">LeetCode Profile Link</label>
+                    <input type="url" id="leetcodeLink" placeholder="https://leetcode.com/yourusername">
+                </div>
+
+                <div class="form-group">
+                    <label for="problemsSolved">Problems Solved</label>
+                    <input type="number" id="problemsSolved" min="0" placeholder="Number of problems solved">
+                </div>
+
+                <div class="form-group">
+                    <label for="certificates">Upload Certificates (Multiple files allowed)</label>
+                    <input type="file" id="certificates" multiple accept=".pdf,image/*">
+                    <div class="certificates-preview" id="certificatesPreview"></div>
+                </div>
+
+                <button type="submit" class="btn">Upload Data</button>
+            </form>
+        </div>
+
+        <!-- Staff Dashboard -->
+        <div id="staffDashboard" class="dashboard-container">
+            <button class="btn back-btn" onclick="showHome()">← Back to Home</button>
+            
+            <div class="header">
+                <h2>👨‍💼 Staff Dashboard</h2>
+                <p>Manage and review all student performance data</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalStudents">0</div>
+                    <div>Total Students</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalCertificates">0</div>
+                    <div>Total Certificates</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalProblems">0</div>
+                    <div>Total Problems Solved</div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <input type="text" id="searchInput" placeholder=" Search by name, roll no, or department..." 
+                    style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 1rem;">
+            </div>
+
+            <div id="studentsContainer"></div>
+            <div id="studentDetails" class="student-details"></div>
+        </div>
+    </div>
+
+    <script>
+        let studentsData = JSON.parse(localStorage.getItem('studentsData')) || [];
+
+        function showHome() {
+            document.getElementById('homePage').style.display = 'block';
+            document.getElementById('studentPortal').style.display = 'none';
+            document.getElementById('staffDashboard').style.display = 'none';
+        }
+
+        function showStudentPortal() {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('studentPortal').style.display = 'block';
+            document.getElementById('staffDashboard').style.display = 'none';
+        }
+
+        function showStaffDashboard() {
+    const password = prompt("🔒 Enter staff password to access the dashboard:");
+
+    if (password === "2005") {
+        document.getElementById('homePage').style.display = 'none';
+        document.getElementById('studentPortal').style.display = 'none';
+        document.getElementById('staffDashboard').style.display = 'block';
+        loadStaffDashboard();
+    } else if (password !== null) {
+        alert("❌ Incorrect password! Access denied.");
+    }
+}
+
+        // Handle certificate file preview
+        document.getElementById('certificates').addEventListener('change', function(e) {
+            const files = e.target.files;
+            const preview = document.getElementById('certificatesPreview');
+            preview.innerHTML = '';
+
+            Array.from(files).forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const div = document.createElement('div');
+                    div.className = 'certificate-item';
+                    
+                    if (file.type.startsWith('image/')) {
+                        div.innerHTML = `
+                            <img src="${event.target.result}" alt="${file.name}">
+                            <div class="certificate-name">${file.name}</div>
+                        `;
+                    } else if (file.type === 'application/pdf') {
+                        div.innerHTML = `
+                            <iframe src="${event.target.result}"></iframe>
+                            <div class="certificate-name">${file.name}</div>
+                        `;
+                    } else {
+                        div.innerHTML = `
+                            <div style="padding: 20px; background: #f8f9fa; border-radius: 4px;">
+                                📄 ${file.name}
+                            </div>
+                        `;
+                    }
+                    
+                    preview.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        // Handle student form submission
+    document.getElementById('studentForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const name = document.getElementById('studentName').value.trim();
+    const rollno = document.getElementById('rollno').value.trim();
+    const dep = document.getElementById('dep').value.trim();
+    const linkedinLink = document.getElementById('linkedinLink').value.trim();
+    const leetcodeLink = document.getElementById('leetcodeLink').value.trim();
+    const problemsSolved = document.getElementById('problemsSolved').value.trim();
+    const certificateFiles = document.getElementById('certificates').files;
+
+    // ✅ Check for missing data
+    if (!name || !rollno || !dep || !leetcodeLink || !problemsSolved || certificateFiles.length === 0) {
+        alert("⚠️ Please complete all fields and upload at least one certificate before submitting.");
+        return;
+    }
+
+    // Continue with uploading only if everything is filled
+    const certificates = [];
+
+    const fileReaders = Array.from(certificateFiles).map(file => {
+        return new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                certificates.push({
+                    name: file.name,
+                    type: file.type,
+                    data: event.target.result
+                });
+                resolve();
+            };
+            reader.readAsDataURL(file);
+        });
+    });
+
+    Promise.all(fileReaders).then(() => {
+        const studentData = {
+            id: Date.now().toString(),
+            name,
+            rollno,
+            department: dep,
+            linkedinLink,
+            leetcodeLink,
+            problemsSolved: parseInt(problemsSolved),
+            certificates,
+            uploadDate: new Date().toISOString()
+        };
+
+        let studentsData = JSON.parse(localStorage.getItem('studentsData')) || [];
+
+        const existingIndex = studentsData.findIndex(student => student.rollno === rollno);
+      if (existingIndex !== -1) {
+            // Merge old certificates with new ones
+            const existingCertificates = studentsData[existingIndex].certificates || [];
+            studentData.id = studentsData[existingIndex].id;
+            studentData.certificates = existingCertificates.concat(certificates);
+            studentsData[existingIndex] = studentData;
+        } else {
+            studentsData.push(studentData);
+        }
+
+
+        localStorage.setItem('studentsData', JSON.stringify(studentsData));
+
+        document.getElementById('successMessage').style.display = 'block';
+        setTimeout(() => {
+            document.getElementById('successMessage').style.display = 'none';
+        }, 3000);
+
+        document.getElementById('studentForm').reset();
+        document.getElementById('certificatesPreview').innerHTML = '';
+    });
+});
+
+      function loadStaffDashboard(searchTerm = '') {
+    studentsData = JSON.parse(localStorage.getItem('studentsData')) || [];
+
+    // Filter students if search term is provided
+    const filteredStudents = studentsData.filter(student => {
+        const search = searchTerm.toLowerCase();
+        return student.name.toLowerCase().includes(search) ||
+               student.rollno.toLowerCase().includes(search) ||
+               student.department.toLowerCase().includes(search);
+    });
+
+    // Update stats
+    document.getElementById('totalStudents').textContent = filteredStudents.length;
+    document.getElementById('totalCertificates').textContent = 
+        filteredStudents.reduce((sum, student) => sum + student.certificates.length, 0);
+    document.getElementById('totalProblems').textContent = 
+        filteredStudents.reduce((sum, student) => sum + student.problemsSolved, 0);
+
+    const container = document.getElementById('studentsContainer');
+
+    if (filteredStudents.length === 0) {
+        container.innerHTML = `
+            <div style="text-align: center; padding: 40px; color: #666;">
+                <div style="font-size: 3rem; margin-bottom: 20px;">🔍</div>
+                <h3>No Matching Students Found</h3>
+                <p>Try a different name, roll number, or department.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = '<h3>All Students</h3><div class="student-grid"></div>';
+    const grid = container.querySelector('.student-grid');
+
+    filteredStudents.forEach(student => {
+        const studentCard = document.createElement('div');
+        studentCard.className = 'student-card';
+        studentCard.onclick = () => showStudentDetails(student);
+
+        studentCard.innerHTML = `
+            <h4>${student.name}</h4>
+            <p><strong>Roll No:</strong> ${student.rollno}</p>
+            <p><strong>Department:</strong> ${student.department}</p>
+            <p><strong>Problems Solved:</strong> ${student.problemsSolved}</p>
+            <p><strong>Certificates:</strong> ${student.certificates.length}</p>
+            <p><strong>Upload Date:</strong> ${new Date(student.uploadDate).toLocaleString()}</p>
+            ${student.leetcodeLink ? `<p><strong>LeetCode:</strong> <a href="${student.leetcodeLink}" target="_blank">Visit</a></p>` : ''}
+            ${student.linkedinLink ? `<p><strong>LinkedIn:</strong> <a href="${student.linkedinLink}" target="_blank">Visit</a></p>` : ''}
+            <button class="btn" style="margin-top:10px; background:#dc3545" onclick="deleteStudent('${student.id}')">🗑️ Delete</button>
+        `;
+        grid.appendChild(studentCard);
+    });
+}
+
+
+        function showStudentDetails(student) {
+            const detailsDiv = document.getElementById('studentDetails');
+            
+            const certificatesHtml = student.certificates.map(cert => {
+                if (cert.type.startsWith('image/')) {
+                    return `
+                        <div class="certificate-item">
+                            <img src="${cert.data}" alt="${cert.name}">
+                            <div class="certificate-name">${cert.name}</div>
+                        </div>
+                    `;
+                } else if (cert.type === 'application/pdf') {
+                    return `
+                        <div class="certificate-item">
+                            <iframe src="${cert.data}"></iframe>
+                            <div class="certificate-name">${cert.name}</div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="certificate-item">
+                            <div style="padding: 20px; background: #f8f9fa; border-radius: 4px;">
+                                📄 ${cert.name}
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            detailsDiv.innerHTML = `
+                <h3>${student.name} - Detailed View</h3>
+                <div style="margin: 20px 0;">
+                    <p><strong>Upload Date:</strong> ${new Date(student.uploadDate).toLocaleString()}</p>
+                    <p><strong>Problems Solved:</strong> ${student.problemsSolved}</p>
+                    ${student.leetcodeLink ? `<p><strong>LeetCode Profile:</strong> <a href="${student.leetcodeLink}" target="_blank">Visit Profile</a></p>` : ''}
+                </div>
+                
+                <h4>Certificates (${student.certificates.length})</h4>
+                <div class="certificates-preview">
+                    ${certificatesHtml}
+                </div>
+                
+                <button class="btn" onclick="hideStudentDetails()" style="margin-top: 20px;">← Back to Students List</button>
+            `;
+            
+            detailsDiv.style.display = 'block';
+            document.getElementById('studentsContainer').style.display = 'none';
+        }
+
+        function hideStudentDetails() {
+            document.getElementById('studentDetails').style.display = 'none';
+            document.getElementById('studentsContainer').style.display = 'block';
+        }
+
+        function deleteStudent(studentId) {
+            const confirmDelete = confirm("Are you sure you want to delete this student's data?");
+            if (!confirmDelete) return;
+
+            studentsData = studentsData.filter(student => student.id !== studentId);
+            localStorage.setItem('studentsData', JSON.stringify(studentsData));
+
+            // Reload dashboard to reflect changes
+            loadStaffDashboard();
+
+            // Hide detailed view if it was open
+            document.getElementById('studentDetails').style.display = 'none';
+            document.getElementById('studentsContainer').style.display = 'block';
+        }
+
+
+        document.getElementById('searchInput').addEventListener('input', function () {
+            const searchTerm = this.value;
+            loadStaffDashboard(searchTerm);
+        });
+
+        // Initialize
+        showHome();
+    </script>
+</body>
+</html>
